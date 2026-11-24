@@ -16,8 +16,8 @@ public class Notifier {
     // ntfy-Themen: nur Buchstaben, Ziffern, - und _ (verhindert manipulierte Ziel-URLs)
     static final Pattern TOPIC = Pattern.compile("[A-Za-z0-9_-]{1,64}");
     static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(15)).build();
-    // Muss zum Morgen-Cron in .github/workflows/update.yml passen
-    static final String MORNING_CRON = "30 4,5 * * *";
+    // Müssen zu den Morgen-Crons in .github/workflows/update.yml passen (Stunde in UTC)
+    static final Map<String, Integer> MORNING_CRONS = Map.of("30 4 * * *", 4, "30 5 * * *", 5);
     static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
     static final DateTimeFormatter DM = DateTimeFormatter.ofPattern("dd.MM.");
 
@@ -83,7 +83,7 @@ public class Notifier {
             }
         }
 
-        boolean morning = MORNING_CRON.equals(System.getenv("SCHEDULE")) && ZonedDateTime.now(BERLIN).getHour() == 6;
+        boolean morning = isMorningRun(System.getenv("SCHEDULE"), today);
         if (test || morning) {
             List<Event> td = events.stream().filter(x -> x.date().equals(today)).toList();
             if (td.isEmpty()) {
@@ -98,6 +98,16 @@ public class Notifier {
                         .append(x.room() != null ? " (" + x.room() + ")" : "");
             send(topic, sb.toString());
         }
+    }
+
+    // GitHub startet geplante Läufe oft deutlich verspätet. Deshalb zählt nicht die tatsächliche Uhrzeit,
+    // sondern welcher der beiden Crons gemeint war: der, dessen geplanter Zeitpunkt heute 6:30 Uhr in Berlin ist
+    // (je nach Winter-/Sommerzeit 5:30 oder 4:30 UTC). Der andere Cron wird ignoriert, so kommt nur eine Nachricht.
+    static boolean isMorningRun(String schedule, LocalDate today) {
+        Integer utcHour = schedule == null ? null : MORNING_CRONS.get(schedule);
+        if (utcHour == null) return false;
+        ZonedDateTime planned = ZonedDateTime.of(today, LocalTime.of(utcHour, 30), ZoneOffset.UTC).withZoneSameInstant(BERLIN);
+        return planned.getHour() == 6 && planned.toLocalDate().equals(today);
     }
 
     static void send(String topic, String body) {

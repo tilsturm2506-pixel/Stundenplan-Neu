@@ -3,7 +3,10 @@ name: Stundenplan aktualisieren
 on:
   schedule:
     - cron: '4,19,34,49 * * * *'
-    - cron: '30 4,5 * * *'   # Morgen-Nachricht; muss zu Notifier.MORNING_CRON passen
+    # Morgen-Nachricht: je eine Zeile für Winter- (5:30 UTC) und Sommerzeit (4:30 UTC) = 6:30 Uhr in Berlin.
+    # Die Zeilen müssen zu Notifier.MORNING_CRONS passen.
+    - cron: '30 4 * * *'
+    - cron: '30 5 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -23,10 +26,10 @@ jobs:
       contents: read
     steps:
       # Actions sind auf Commit-Hashes festgelegt (Schutz gegen nachträglich veränderte Tags)
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25'
@@ -49,7 +52,7 @@ jobs:
           mkdir public
           cp web/* public/
           mv stundenplan.ics stundenplan.json public/
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: public
 
@@ -64,6 +67,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
