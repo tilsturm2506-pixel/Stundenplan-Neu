@@ -5,11 +5,12 @@ import java.time.*;
 import java.util.*;
 
 public class JsonWriter {
-    public static void write(List<Event> events, Path file) throws IOException {
+    public static void write(List<Event> events, Path file, String morning) throws IOException {
         StringBuilder sb = new StringBuilder();
         sb.append("{\"generated\":")
-                .append(q(OffsetDateTime.now(ZoneId.of("Europe/Berlin")).toString()))
-                .append(",\"events\":[");
+                .append(q(OffsetDateTime.now(ZoneId.of("Europe/Berlin")).toString()));
+        if (morning != null) sb.append(",\"morning\":").append(q(morning));
+        sb.append(",\"events\":[");
         for (int i = 0; i < events.size(); i++) {
             Event e = events.get(i);
             if (i > 0) sb.append(',');

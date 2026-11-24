@@ -8,8 +8,9 @@ public class Main {
                 .toList();
         String previous = Notifier.fetchPrevious();
         IcsWriter.write(events, Path.of("stundenplan.ics"));
-        JsonWriter.write(events, Path.of("stundenplan.json"));
-        Notifier.run(previous, events);
+        // Erst benachrichtigen: das Ergebnis (bis wann die Tagesübersicht eingeplant ist) wird mitgespeichert
+        String morning = Notifier.run(previous, events);
+        JsonWriter.write(events, Path.of("stundenplan.json"), morning);
         System.out.println(events.size() + " Termine geschrieben");
     }
 }

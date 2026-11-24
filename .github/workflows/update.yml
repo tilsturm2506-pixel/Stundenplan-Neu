@@ -3,8 +3,8 @@ name: Stundenplan aktualisieren
 on:
   schedule:
     - cron: '4,19,34,49 * * * *'
-    # Morgen-Nachricht: je eine Zeile für Winter- (5:30 UTC) und Sommerzeit (4:30 UTC) = 6:30 Uhr in Berlin.
-    # Die Zeilen müssen zu Notifier.MORNING_CRONS passen.
+    # Zusätzliche Läufe am frühen Morgen (frische Daten). Die Tagesübersicht hängt nicht davon ab:
+    # jeder Lauf plant sie bei ntfy für 6:30 Uhr ein, weil GitHub geplante Läufe oft auslässt.
     - cron: '30 4 * * *'
     - cron: '30 5 * * *'
   workflow_dispatch:
